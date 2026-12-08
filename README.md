@@ -90,6 +90,9 @@ powershell -NoProfile -File tools/make-installer.ps1
   并创建桌面 / 开始菜单快捷方式；已有设置文件会被保留（保护你的 API Key）。
 - 根目录 `日语练习簿-Release.lnk` 为自用快捷方式（指向自包含 Release 发布）。
 - 发布产物：`dotnet build -c Release`、`dotnet publish -c Release -r win-x64 --self-contained`。
+- 应用通过 `WindowsAppSDKSelfContained=true` **自带 Windows App SDK 运行时**：
+  非打包双击启动无需开发者模式、也无需系统预装运行时
+  （否则 AutoInitialize 会报 `REGDB_E_CLASSNOTREG` 而无法启动）。
 
 ## 测试
 
