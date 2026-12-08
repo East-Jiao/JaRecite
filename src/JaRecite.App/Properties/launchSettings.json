@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "JaRecite.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "JaRecite.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
