@@ -87,5 +87,11 @@
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
     <!-- WinUI 3 反射 / XAML 较多，裁剪易破坏运行时；统一禁用裁剪 -->
     <PublishTrimmed>False</PublishTrimmed>
+    <!--
+      自带 Windows App SDK 运行时：非打包应用独立双击启动时，
+      框架包未注册会导致 AutoInitialize 报 REGDB_E_CLASSNOTREG；
+      自包含部署后运行时随应用目录分发，无需系统注册。
+    -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
 </Project>
