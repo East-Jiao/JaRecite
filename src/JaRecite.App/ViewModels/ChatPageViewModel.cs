@@ -45,26 +45,26 @@ public partial class ChatPageViewModel : ObservableObject
     private List<Question> _grammarWrong = new();
 
     [ObservableProperty]
-    private ObservableCollection<ChatMessageItem> _messages = new();
+    public partial ObservableCollection<ChatMessageItem> Messages { get; set; } = new();
 
     [ObservableProperty]
-    private string _inputText = "";
+    public partial string InputText { get; set; } = "";
 
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     // ---- 左下角 API 设置 ----
     [ObservableProperty]
-    private string _flyoutApiKey = "";
+    public partial string FlyoutApiKey { get; set; } = "";
 
     [ObservableProperty]
-    private string _flyoutBaseUrl = "";
+    public partial string FlyoutBaseUrl { get; set; } = "";
 
     [ObservableProperty]
-    private string _flyoutModel = "";
+    public partial string FlyoutModel { get; set; } = "";
 
     [ObservableProperty]
-    private string _flyoutMasked = "";
+    public partial string FlyoutMasked { get; set; } = "";
 
     public void Load()
     {
@@ -415,10 +415,10 @@ public partial class ChatPageViewModel : ObservableObject
     public void RefreshFlyout()
     {
         var s = AppServices.Settings;
-        _flyoutApiKey = "";
-        _flyoutBaseUrl = s.BaseUrl;
-        _flyoutModel = s.Model;
-        _flyoutMasked = s.MaskedApiKey;
+        FlyoutApiKey = "";
+        FlyoutBaseUrl = s.BaseUrl;
+        FlyoutModel = s.Model;
+        FlyoutMasked = s.MaskedApiKey;
     }
 
     public void SaveFlyoutSettings()
