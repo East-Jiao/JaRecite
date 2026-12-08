@@ -16,6 +16,14 @@ public enum VocabMode
     Flashcard,   // 抽背轮次
 }
 
+/// <summary>抽背轮次中单个单词的标记状态。</summary>
+public enum WordMark
+{
+    None,
+    Remembered,
+    Forgotten,
+}
+
 public partial class VocabularyPageViewModel : ObservableObject
 {
     private readonly SamplingService _sampling = new();
@@ -41,14 +49,8 @@ public partial class VocabularyPageViewModel : ObservableObject
     [ObservableProperty]
     public partial bool Revealed { get; set; }
 
-    [ObservableProperty]
-    public partial int RememberedCount { get; set; }
-
-    [ObservableProperty]
-    public partial int ForgottenCount { get; set; }
-
-    [ObservableProperty]
-    public partial ObservableCollection<VocabularyEntry> ForgottenWords { get; set; } = new();
+    /// <summary>本轮每个单词的标记（与 RoundWords 同索引）。</summary>
+    private readonly List<WordMark> _marks = new();
 
     [ObservableProperty]
     public partial bool RoundFinished { get; set; }
@@ -70,8 +72,35 @@ public partial class VocabularyPageViewModel : ObservableObject
     public string ProgressText =>
         RoundWords.Count == 0 ? "" : $"{Math.Min(RoundIndex + 1, RoundWords.Count)} / {RoundWords.Count}";
 
+    public int RememberedCount => _marks.Count(m => m == WordMark.Remembered);
+
+    public int ForgottenCount => _marks.Count(m => m == WordMark.Forgotten);
+
     public string SummaryText =>
         $"本轮共 {RoundWords.Count} 个：记得 {RememberedCount}，没记住 {ForgottenCount}";
+
+    /// <summary>当前单词的标记状态。</summary>
+    public WordMark CurrentMark =>
+        RoundIndex >= 0 && RoundIndex < _marks.Count ? _marks[RoundIndex] : WordMark.None;
+
+    public string CurrentMarkText => CurrentMark switch
+    {
+        WordMark.Remembered => "已标记：记得",
+        WordMark.Forgotten => "已标记：没记住",
+        _ => "未标记",
+    };
+
+    /// <summary>只有当前单词已标记（未完成）才能点「下一个」。</summary>
+    public bool CanNext =>
+        !RoundFinished && RoundIndex >= 0 && RoundIndex < _marks.Count
+        && _marks[RoundIndex] != WordMark.None;
+
+    /// <summary>第一个单词不能「上一个」；轮末汇总后也不能回溯。</summary>
+    public bool CanPrev => !RoundFinished && RoundIndex > 0;
+
+    /// <summary>本轮标记为「没记住」的词条（供重练）。</summary>
+    public IReadOnlyList<VocabularyEntry> ForgottenList =>
+        RoundWords.Where((w, i) => i < _marks.Count && _marks[i] == WordMark.Forgotten).ToList();
 
     public void Load()
     {
@@ -145,11 +174,10 @@ public partial class VocabularyPageViewModel : ObservableObject
         var picked = _sampling.PickVocabulary(pool, SamplingService.DefaultRoundSize);
         RoundWords.Clear();
         foreach (var v in picked) RoundWords.Add(v);
-        ForgottenWords.Clear();
+        _marks.Clear();
+        _marks.AddRange(Enumerable.Repeat(WordMark.None, RoundWords.Count));
         RoundIndex = 0;
         Revealed = false;
-        RememberedCount = 0;
-        ForgottenCount = 0;
         RoundFinished = RoundWords.Count == 0;
         ActualCountText = picked.Count < SamplingService.DefaultRoundSize
             ? $"现有词条不足 {SamplingService.DefaultRoundSize} 个，本轮实际抽取 {picked.Count} 个"
@@ -172,12 +200,18 @@ public partial class VocabularyPageViewModel : ObservableObject
         RaiseComputed();
     }
 
-    /// <summary>通知依赖 CurrentCard 的计算属性，驱动 x:Bind 刷新。</summary>
+    /// <summary>通知依赖轮次状态的计算属性，驱动 x:Bind 刷新。</summary>
     private void RaiseComputed()
     {
         OnPropertyChanged(nameof(CurrentCard));
         OnPropertyChanged(nameof(ProgressText));
         OnPropertyChanged(nameof(SummaryText));
+        OnPropertyChanged(nameof(CurrentMark));
+        OnPropertyChanged(nameof(CurrentMarkText));
+        OnPropertyChanged(nameof(CanNext));
+        OnPropertyChanged(nameof(CanPrev));
+        OnPropertyChanged(nameof(RememberedCount));
+        OnPropertyChanged(nameof(ForgottenCount));
     }
 
     private void OpenLessonRow(Lesson lesson)
@@ -189,48 +223,63 @@ public partial class VocabularyPageViewModel : ObservableObject
 
     // ---------- 抽背交互 ----------
 
+    /// <summary>翻面：切换读音 / 释义的显示。</summary>
     public void Flip() => Revealed = !Revealed;
 
-    public void MarkRemembered() => Advance(remembered: true);
-
-    public void MarkForgotten() => Advance(remembered: false);
-
-    private void Advance(bool remembered)
+    /// <summary>
+    /// 标记当前单词（记得 / 没记住）。标记后立即展示释义与假名，
+    /// 但不自动前进——由用户点「下一个」继续。
+    /// </summary>
+    public void MarkCurrent(WordMark mark)
     {
-        var card = CurrentCard;
-        if (card == null || RoundFinished) return;
-
-        if (remembered) RememberedCount++;
-        else
-        {
-            ForgottenCount++;
-            ForgottenWords.Add(card);
-        }
-
-        RoundIndex++;
-        Revealed = false;
-        if (RoundIndex >= RoundWords.Count) RoundFinished = true;
-        OnPropertyChanged(nameof(CurrentCard));
-        OnPropertyChanged(nameof(ProgressText));
-        OnPropertyChanged(nameof(SummaryText));
+        if (RoundFinished || RoundIndex < 0 || RoundIndex >= _marks.Count) return;
+        _marks[RoundIndex] = mark;
+        Revealed = true; // 标记后展示答案
+        RaiseComputed();
     }
 
+    public void MarkRemembered() => MarkCurrent(WordMark.Remembered);
+
+    public void MarkForgotten() => MarkCurrent(WordMark.Forgotten);
+
+    /// <summary>下一个：当前单词未标记时不可用（边界检查）；最后一个标记后进入轮末汇总。</summary>
+    public void GoNext()
+    {
+        if (!CanNext) return;
+        if (RoundIndex >= RoundWords.Count - 1)
+        {
+            RoundFinished = true;
+            RaiseComputed();
+            return;
+        }
+        RoundIndex++;
+        Revealed = _marks[RoundIndex] != WordMark.None;
+        RaiseComputed();
+    }
+
+    /// <summary>上一个：回溯到前一个单词（保留其标记与展示状态）；第一个不可用。</summary>
+    public void GoPrev()
+    {
+        if (!CanPrev) return;
+        RoundIndex--;
+        Revealed = _marks[RoundIndex] != WordMark.None;
+        RaiseComputed();
+    }
+
+    /// <summary>重练本轮没记住的词。</summary>
     public void RetryForgotten()
     {
-        if (ForgottenWords.Count == 0) return;
-        var retry = ForgottenWords.ToList();
-        ForgottenWords.Clear();
+        var retry = ForgottenList;
+        if (retry.Count == 0) return;
         RoundWords.Clear();
         foreach (var v in retry) RoundWords.Add(v);
+        _marks.Clear();
+        _marks.AddRange(Enumerable.Repeat(WordMark.None, RoundWords.Count));
         RoundIndex = 0;
         Revealed = false;
-        RememberedCount = 0;
-        ForgottenCount = 0;
         RoundFinished = false;
         ActualCountText = "";
-        OnPropertyChanged(nameof(CurrentCard));
-        OnPropertyChanged(nameof(ProgressText));
-        OnPropertyChanged(nameof(SummaryText));
+        RaiseComputed();
     }
 
     private void SetRootTrail() => AppShell.SetTrail(new BreadcrumbEntry("单词"));

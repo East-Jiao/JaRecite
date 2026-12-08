@@ -1,6 +1,7 @@
 using JaRecite_App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace JaRecite_App.Views;
 
@@ -44,6 +45,33 @@ public sealed partial class VocabularyPage : UserControl
     private void OnRetryClick(object sender, RoutedEventArgs e) => Vm.RetryForgotten();
 
     private void OnBackToRootClick(object sender, RoutedEventArgs e) => Vm.GoRoot();
+
+    private void OnPrevClick(object sender, RoutedEventArgs e) => Vm.GoPrev();
+
+    private void OnNextClick(object sender, RoutedEventArgs e) => Vm.GoNext();
+
+    /// <summary>
+    /// 抽背快捷键：← / PageUp = 上一个，→ / PageDown = 下一个。
+    /// 仅在抽背卡片模式下拦截，避免影响单词表的列表键盘导航。
+    /// </summary>
+    private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (Vm.Mode != VocabMode.Flashcard) return;
+
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Left:
+            case Windows.System.VirtualKey.PageUp:
+                e.Handled = true;
+                Vm.GoPrev();
+                break;
+            case Windows.System.VirtualKey.Right:
+            case Windows.System.VirtualKey.PageDown:
+                e.Handled = true;
+                Vm.GoNext();
+                break;
+        }
+    }
 
     private void OnLessonPickSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
