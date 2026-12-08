@@ -1,0 +1,18 @@
+# 构建输出
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+*.VisualState.xml
+
+# 本地工具与临时产物（winappCli 下载、调试脚本、截图等）
+.tools/
+
+# 系统文件
+Thumbs.db
+Desktop.ini
