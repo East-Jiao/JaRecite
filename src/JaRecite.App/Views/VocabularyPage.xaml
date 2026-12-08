@@ -9,6 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:JaRecite_App.ViewModels"
     mc:Ignorable="d"
+    KeyDown="OnPageKeyDown"
     d:DataContext="{d:DesignInstance Type=vm:VocabularyPageViewModel}">
 
     <Grid RowSpacing="12">
@@ -111,6 +112,11 @@
                     HorizontalAlignment="Center"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Vm.CurrentMarkText, Mode=OneWay}" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Text="{x:Bind Vm.ActualCountText, Mode=OneWay}" />
                 <StackPanel
                     HorizontalAlignment="Center"
@@ -132,6 +138,19 @@
                         Style="{StaticResource AccentButtonStyle}"
                         Click="OnRememberClick" />
                     <Button AutomationProperties.Name="没记住" Content="没记住" Click="OnForgottenClick" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        AutomationProperties.Name="上一个"
+                        Content="上一个"
+                        IsEnabled="{x:Bind Vm.CanPrev, Mode=OneWay}"
+                        Click="OnPrevClick" />
+                    <Button
+                        AutomationProperties.Name="下一个"
+                        Content="下一个"
+                        Style="{StaticResource AccentButtonStyle}"
+                        IsEnabled="{x:Bind Vm.CanNext, Mode=OneWay}"
+                        Click="OnNextClick" />
                 </StackPanel>
             </StackPanel>
         </Border>
