@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        App.Heart("MainWindow InitializeComponent");
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -27,9 +28,11 @@ public sealed partial class MainWindow : Window
 
         ApplyWindowIcon();
         ResizeWindow();
+        App.Heart("MainWindow pre-select");
 
-        // 默认选中「课时」
+        // 默认选中第一项（对话）
         RootNav.SelectedItem = RootNav.MenuItems.OfType<NavigationViewItem>().First();
+        App.Heart("MainWindow selected");
     }
 
     private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -44,12 +47,9 @@ public sealed partial class MainWindow : Window
 
         UserControl page = tag switch
         {
-            "lessons" => new LessonsPage(),
-            "vocabulary" => new VocabularyPage(),
-            "grammar" => new GrammarPracticePage(),
-            "import" => new ImportPage(),
+            "chat" => new ChatPage(),
             "settings" => new SettingsPage(),
-            _ => new LessonsPage(),
+            _ => new ChatPage(),
         };
         _pages[tag] = page;
         return page;

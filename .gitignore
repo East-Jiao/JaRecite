@@ -10,11 +10,29 @@ obj/
 .vs/
 *.VisualState.xml
 
+# 发布 / 安装包 / 快捷方式 / 临时产物（不入库）
+publish/
+installer-publish/
+installer-staging/
+payload.zip
+JaRecite-Setup.exe
+*.lnk
+
 # 本地工具与临时产物（winappCli 下载、调试脚本、截图等）
 .tools/
+
+# 图标导出中间产物
+tools/icons/build/
+
+# 生成的学习数据（由 notes 重新生成，不入库）
+data/
+
+# 任何本地密钥 / 设置 / 日志文件（保护 API Key）
+settings.json
+*.secret.json
+crash.log
+heartbeat.log
 
 # 系统文件
 Thumbs.db
 Desktop.ini
-# 图标导出中间产物
-tools/icons/build/
