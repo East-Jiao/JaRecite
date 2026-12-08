@@ -42,6 +42,14 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem
+                    AutomationProperties.Name="单词"
+                    Content="单词"
+                    Tag="vocabulary">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8C2;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
                     AutomationProperties.Name="设置"
                     Content="设置"
                     Tag="settings">

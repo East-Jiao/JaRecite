@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window
         UserControl page = tag switch
         {
             "chat" => new ChatPage(),
+            "vocabulary" => new VocabularyPage(),
             "settings" => new SettingsPage(),
             _ => new ChatPage(),
         };
