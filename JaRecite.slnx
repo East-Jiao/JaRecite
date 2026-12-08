@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JaRecite.App/JaRecite.App.csproj" />
+    <Project Path="src/JaRecite.Cli/JaRecite.Cli.csproj" />
+    <Project Path="src/JaRecite.Core/JaRecite.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JaRecite.Tests/JaRecite.Tests.csproj" />
+  </Folder>
+</Solution>

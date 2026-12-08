@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="JaRecite_App.Views.GrammarPracticePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:JaRecite.Core.Models"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:JaRecite_App.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:JaRecite_App.ViewModels"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance Type=vm:GrammarPracticePageViewModel}">
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  根层控制条  -->
+        <StackPanel
+            Grid.Row="0"
+            Orientation="Horizontal"
+            Spacing="8"
+            Visibility="{x:Bind local:GrammarPracticePage.RootVis(Vm.Mode), Mode=OneWay}">
+            <Button
+                AutomationProperties.Name="按课时抽题"
+                Content="按课时抽题"
+                Style="{StaticResource AccentButtonStyle}"
+                Click="OnLessonPickClick" />
+            <Button AutomationProperties.Name="全局抽题" Content="全局抽题" Click="OnGlobalRoundClick" />
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind Vm.BankStatsText, Mode=OneWay}" />
+        </StackPanel>
+
+        <TextBlock
+            Grid.Row="0"
+            Text="选择一个课时开始练习"
+            Style="{StaticResource BodyTextBlockStyle}"
+            Visibility="{x:Bind local:GrammarPracticePage.LessonPickVis(Vm.Mode), Mode=OneWay}" />
+
+        <!--  轮内控制条  -->
+        <StackPanel
+            Grid.Row="0"
+            Orientation="Horizontal"
+            Spacing="8"
+            Visibility="{x:Bind local:GrammarPracticePage.RoundActiveVis(Vm.Mode, Vm.RoundFinished), Mode=OneWay}">
+            <Button
+                AutomationProperties.Name="提交答案"
+                Content="提交答案"
+                Style="{StaticResource AccentButtonStyle}"
+                IsEnabled="{x:Bind local:GrammarPracticePage.Not(Vm.Submitted), Mode=OneWay}"
+                Click="OnSubmitClick" />
+            <Button
+                AutomationProperties.Name="下一题"
+                Content="下一题"
+                IsEnabled="{x:Bind Vm.Submitted, Mode=OneWay}"
+                Click="OnNextClick" />
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind Vm.ProgressText, Mode=OneWay}" />
+        </StackPanel>
+
+        <!--  轮末控制条  -->
+        <StackPanel
+            Grid.Row="0"
+            Orientation="Horizontal"
+            Spacing="8"
+            Visibility="{x:Bind local:GrammarPracticePage.FinishedVis(Vm.Mode, Vm.RoundFinished), Mode=OneWay}">
+            <Button
+                AutomationProperties.Name="重做错题"
+                Content="重做错题"
+                Style="{StaticResource AccentButtonStyle}"
+                Click="OnRetryClick" />
+            <Button AutomationProperties.Name="返回" Content="返回" Click="OnBackClick" />
+        </StackPanel>
+
+        <InfoBar
+            Grid.Row="1"
+            IsClosable="False"
+            IsOpen="{x:Bind Vm.RoundFinished, Mode=OneWay}"
+            Severity="Success"
+            Title="{x:Bind Vm.SummaryText, Mode=OneWay}"
+            Message="{x:Bind Vm.ActualCountText, Mode=OneWay}" />
+
+        <!--  题目卡片  -->
+        <Border
+            Grid.Row="2"
+            Padding="24"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Visibility="{x:Bind local:GrammarPracticePage.CardVis(Vm.Mode, Vm.RoundFinished), Mode=OneWay}">
+            <StackPanel Spacing="16">
+                <TextBlock
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Vm.TypeText, Mode=OneWay}" />
+                <TextBlock FontSize="24" Text="{x:Bind Vm.StemText, Mode=OneWay}" />
+                <RadioButtons
+                    AutomationProperties.Name="选项"
+                    ItemsSource="{x:Bind Vm.OptionsList, Mode=OneWay}"
+                    SelectedItem="{x:Bind Vm.SelectedOption, Mode=TwoWay}" />
+                <StackPanel Spacing="8" Visibility="{x:Bind local:GrammarPracticePage.BoolVis(Vm.Submitted), Mode=OneWay}">
+                    <InfoBar
+                        IsClosable="False"
+                        IsOpen="True"
+                        Severity="{x:Bind local:GrammarPracticePage.Severity(Vm.LastCorrect), Mode=OneWay}"
+                        Title="{x:Bind local:GrammarPracticePage.ResultTitle(Vm.LastCorrect), Mode=OneWay}"
+                        Message="{x:Bind local:GrammarPracticePage.AnswerLine(Vm.CurrentQuestion), Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind Vm.ExplanationText, Mode=OneWay}" />
+                    <TextBlock
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind Vm.SourceText, Mode=OneWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!--  选择课时列表  -->
+        <ListView
+            x:Name="LessonPickList"
+            Grid.Row="2"
+            AutomationProperties.Name="课时选择"
+            ItemsSource="{x:Bind Vm.Lessons, Mode=OneWay}"
+            SelectionChanged="OnLessonPickSelectionChanged"
+            Visibility="{x:Bind local:GrammarPracticePage.LessonPickVis(Vm.Mode), Mode=OneWay}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:LessonRow">
+                    <StackPanel Spacing="2">
+                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind Display}" />
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind CountText}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>
