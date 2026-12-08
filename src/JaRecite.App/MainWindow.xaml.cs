@@ -33,6 +33,17 @@ public sealed partial class MainWindow : Window
         // 默认选中第一项（对话）
         RootNav.SelectedItem = RootNav.MenuItems.OfType<NavigationViewItem>().First();
         App.Heart("MainWindow selected");
+
+        ApplyTheme();
+    }
+
+    /// <summary>
+    /// 在窗口根元素上应用主题。Application.RequestedTheme 在本环境赋值会触发原生崩溃，
+    /// 因此改用 FrameworkElement.RequestedTheme 作用于整个可视树。
+    /// </summary>
+    public void ApplyTheme()
+    {
+        RootGrid.RequestedTheme = App.MapTheme(AppServices.Settings.Theme);
     }
 
     private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

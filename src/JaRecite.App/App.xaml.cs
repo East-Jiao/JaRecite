@@ -54,8 +54,6 @@ public partial class App : Application
         JaRecite_App.Services.AppServices.EnsureLoaded();
         Heart("EnsureLoaded done");
         HookCrashLogging();
-        ApplyTheme();
-        Heart("ApplyTheme done");
 
         Window = new MainWindow();
         Heart("MainWindow ctor done");
@@ -100,23 +98,39 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// 按设置应用深色 / 浅色主题；「跟随系统」时不强制 RequestedTheme，
-    /// 由框架按系统主题渲染。
+    /// 按设置把主题应用到当前窗口根元素。
+    /// 注意：Application.RequestedTheme 在本环境赋值会触发原生崩溃，
+    /// 因此统一使用 FrameworkElement.RequestedTheme（见 MainWindow.ApplyTheme）。
     /// </summary>
     public static void ApplyTheme()
     {
-        string theme = JaRecite_App.Services.AppServices.Settings.Theme.ToLowerInvariant();
-        switch (theme)
+        if (Window is MainWindow mw) mw.ApplyTheme();
+    }
+
+    /// <summary>把主题字符串映射为 ApplicationTheme；auto 时读系统主题。</summary>
+    public static Microsoft.UI.Xaml.ElementTheme MapTheme(string theme)
+    {
+        string t = (theme ?? "auto").ToLowerInvariant();
+        if (t == "auto") t = ReadSystemTheme();
+        return t == "dark"
+            ? Microsoft.UI.Xaml.ElementTheme.Dark
+            : Microsoft.UI.Xaml.ElementTheme.Light;
+    }
+
+    /// <summary>读取系统当前是否使用浅色主题（AppsUseLightTheme）。</summary>
+    private static string ReadSystemTheme()
+    {
+        try
         {
-            case "light":
-                Current.RequestedTheme = Microsoft.UI.Xaml.ApplicationTheme.Light;
-                break;
-            case "dark":
-                Current.RequestedTheme = Microsoft.UI.Xaml.ApplicationTheme.Dark;
-                break;
-            default:
-                // auto：保持框架默认（跟随系统）
-                break;
+            using var key = Microsoft.Win32.Registry.CurrentUser
+                .OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key?.GetValue("AppsUseLightTheme") is int value)
+                return value == 1 ? "light" : "dark";
         }
+        catch (Exception ex) when (ex is System.Security.SecurityException or IOException or UnauthorizedAccessException)
+        {
+            // 读不到时回退浅色
+        }
+        return "light";
     }
 }
