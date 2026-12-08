@@ -13,9 +13,29 @@ public sealed partial class SettingsPage : UserControl
     {
         InitializeComponent();
         Vm.Load();
+        SelectTheme(Vm.Theme);
     }
 
     public static bool Not(bool b) => !b;
+
+    private void SelectTheme(string theme)
+    {
+        foreach (var item in ThemeBox.Items.OfType<ComboBoxItem>())
+        {
+            if (string.Equals(item.Tag as string, theme, StringComparison.Ordinal))
+            {
+                ThemeBox.SelectedItem = item;
+                return;
+            }
+        }
+        ThemeBox.SelectedIndex = 0;
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeBox.SelectedItem is ComboBoxItem { Tag: string tag })
+            Vm.Theme = tag;
+    }
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {

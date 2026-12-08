@@ -21,6 +21,9 @@ public sealed class AppSettings
 
     public string NotesDirectory { get; set; } = "";
 
+    /// <summary>界面主题：auto / light / dark。</summary>
+    public string Theme { get; set; } = "auto";
+
     /// <summary>实际生效的 API Key：设置值优先，其次环境变量。</summary>
     public string EffectiveApiKey =>
         !string.IsNullOrWhiteSpace(ApiKey) ? ApiKey.Trim()

@@ -22,6 +22,10 @@ public partial class SettingsPageViewModel : ObservableObject
     [ObservableProperty]
     public partial string NotesDirectory { get; set; } = "";
 
+    /// <summary>界面主题：auto / light / dark。</summary>
+    [ObservableProperty]
+    public partial string Theme { get; set; } = "auto";
+
     [ObservableProperty]
     public partial string StatusText { get; set; } = "";
 
@@ -36,6 +40,7 @@ public partial class SettingsPageViewModel : ObservableObject
         BaseUrl = s.BaseUrl;
         Model = s.Model;
         NotesDirectory = s.NotesDirectory;
+        Theme = s.Theme;
         StatusText = s.HasApiKey
             ? "已配置 API Key（仅保存在本机设置文件，不写入源码或日志）。"
             : "未配置 API Key。可在此填写，或设置环境变量 TJU_LLM_API_KEY / TJU_LLM_BASE_URL。";
@@ -49,7 +54,9 @@ public partial class SettingsPageViewModel : ObservableObject
         s.BaseUrl = BaseUrl.Trim();
         s.Model = Model.Trim();
         s.NotesDirectory = NotesDirectory.Trim();
+        s.Theme = Theme;
         AppServices.SaveSettings();
+        JaRecite_App.App.ApplyTheme();
         MaskedKeyText = s.MaskedApiKey;
         StatusText = "设置已保存到本机。";
     }

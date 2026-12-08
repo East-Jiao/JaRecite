@@ -50,8 +50,73 @@ public partial class App : Application
     /// <param name="args">Details about the launch request and process.</param>
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        Heart("OnLaunched enter");
+        JaRecite_App.Services.AppServices.EnsureLoaded();
+        Heart("EnsureLoaded done");
+        HookCrashLogging();
+        ApplyTheme();
+        Heart("ApplyTheme done");
+
         Window = new MainWindow();
+        Heart("MainWindow ctor done");
         DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         Window.Activate();
+        Heart("Activated");
+    }
+
+    public static void Heart(string stage)
+    {
+        try
+        {
+            string dir = JaRecite.Core.Storage.AppPaths.DataDirectory;
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(dir, "heartbeat.log"), $"{DateTimeOffset.Now:HH:mm:ss.fff} {stage}\n");
+        }
+        catch
+        {
+        }
+    }
+
+    private void HookCrashLogging()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => LogCrash(e.ExceptionObject as Exception);
+    }
+
+    private static void LogCrash(Exception? ex)
+    {
+        try
+        {
+            string dir = JaRecite.Core.Storage.AppPaths.DataDirectory;
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(dir, "crash.log"),
+                $"{DateTimeOffset.Now:O} {ex}\n\n");
+        }
+        catch
+        {
+            // 日志失败不影响主流程
+        }
+    }
+
+    /// <summary>
+    /// 按设置应用深色 / 浅色主题；「跟随系统」时不强制 RequestedTheme，
+    /// 由框架按系统主题渲染。
+    /// </summary>
+    public static void ApplyTheme()
+    {
+        string theme = JaRecite_App.Services.AppServices.Settings.Theme.ToLowerInvariant();
+        switch (theme)
+        {
+            case "light":
+                Current.RequestedTheme = Microsoft.UI.Xaml.ApplicationTheme.Light;
+                break;
+            case "dark":
+                Current.RequestedTheme = Microsoft.UI.Xaml.ApplicationTheme.Dark;
+                break;
+            default:
+                // auto：保持框架默认（跟随系统）
+                break;
+        }
     }
 }

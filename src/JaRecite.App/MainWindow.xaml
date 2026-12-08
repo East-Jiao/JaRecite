@@ -34,35 +34,11 @@
             SelectionChanged="RootNav_SelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem
-                    AutomationProperties.Name="课时"
-                    Content="课时"
-                    Tag="lessons">
+                    AutomationProperties.Name="对话"
+                    Content="对话"
+                    Tag="chat">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8F1;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    AutomationProperties.Name="单词"
-                    Content="单词"
-                    Tag="vocabulary">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8C2;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    AutomationProperties.Name="语法练习"
-                    Content="语法练习"
-                    Tag="grammar">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE82D;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    AutomationProperties.Name="导入与题库"
-                    Content="导入与题库"
-                    Tag="import">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8B5;" />
+                        <FontIcon Glyph="&#xE8BD;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem
